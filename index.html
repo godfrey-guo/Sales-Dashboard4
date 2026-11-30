@@ -363,6 +363,42 @@ tr.nodet{cursor:default}
 .lgd i::after{content:"明細 ›";color:#fff;font-size:12px;top:2px;right:auto;left:8px;line-height:16px}
 @media (max-width:820px){tr.clk td:last-child::after,tr.clk.pick td:last-child::after{content:none}tr.clk td:first-child::after{content:"明細 ›";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}}
 @media (max-width:820px){button.tile:not(.dis)::after,.gbox::after{font-size:13px;padding:6px 10px;right:10px;bottom:10px}button.tile:not(.dis) .n{padding-right:0;padding-bottom:34px;min-height:0}}
+/* ===== 手機：小程式風格 — 底部固定「篩選列」＋分頁列，篩選面板改成底部抽屜 ===== */
+#fdone{display:none}
+@media (max-width:820px){
+  aside{padding-bottom:env(safe-area-inset-bottom,0px)}
+  aside .nav button{min-height:52px;font-size:14px;font-weight:700}
+  main{padding-bottom:calc(52px + 96px + env(safe-area-inset-bottom,0px) + 16px)}
+  .fbar .topr{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:auto;z-index:46;background:#fff;border-top:1px solid #111;padding:6px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));box-shadow:0 -8px 18px rgba(0,0,0,.08)}
+  .fbar .topctl{display:grid;grid-template-columns:1fr 1fr 1.05fr 1.05fr;grid-template-rows:14px 46px;gap:2px 8px;align-items:stretch;width:100%}
+  .fbar .topctl label{display:block;font-size:11px;line-height:14px;letter-spacing:.08em;color:#6b6b6b;font-weight:700;margin:0}
+  .fbar .topctl label:nth-of-type(1){grid-column:1;grid-row:1}
+  .fbar .topctl #f-month{grid-column:1;grid-row:2}
+  .fbar .topctl label:nth-of-type(2){grid-column:2;grid-row:1}
+  .fbar .topctl #f-quarter{grid-column:2;grid-row:2}
+  .fbar .topctl #cbtn{grid-column:3;grid-row:1 / span 2}
+  .fbar .topctl #fbtn{grid-column:4;grid-row:1 / span 2}
+  .fbar .topctl select{height:46px;width:100%;min-width:0;font-size:16px;font-weight:700;padding:0 8px;border:1px solid #111;border-radius:12px;background:#fff;color:#111}
+  .fbar .topctl .cbtn,.fbar .topctl .fbtn{height:auto;width:100%;padding:6px 4px;border-radius:12px;font-size:15px;font-weight:800;line-height:1.25;white-space:normal;display:flex;align-items:center;justify-content:center;text-align:center;box-shadow:none}
+  .fbar .topctl .cbtn{background:#fff;color:#111;border:1px solid #111}
+  .fbar .topctl .fbtn{background:#111;color:#fff;border:1px solid #111}
+  .fbar .topctl select:active,.fbar .topctl .cbtn:active,.fbar .topctl .fbtn:active{transform:scale(.97)}
+  /* 篩選面板：底部抽屜 */
+  #fpanel{top:auto;left:0;right:0;bottom:0;width:100vw;height:82vh;max-height:82vh;border-radius:18px 18px 0 0;transform:translateY(105%);box-shadow:0 -10px 30px rgba(0,0,0,.25);padding-bottom:env(safe-area-inset-bottom,0px)}
+  body.fopen #fpanel{transform:none}
+  #fpanel .fh{border-radius:18px 18px 0 0;position:relative}
+  #fpanel .fh::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:#cfcfcf}
+  #fpanel .fh button{min-height:40px;padding:6px 14px;border-radius:10px}
+  #fpanel .chip{font-size:15px;padding:9px 14px}
+  #fpanel .tree label{padding:9px 0}
+  #fpanel .tree input{width:20px;height:20px}
+  #fpanel .tree .tg{width:28px;font-size:15px;padding:8px 0}
+  #fpanel .side-scroll select{height:46px;font-size:16px;border-radius:10px}
+  #fpanel .ff{gap:10px}
+  #fpanel .ff .note{display:none}
+  #fpanel #freset{min-height:46px;flex:0 0 auto;border-radius:12px;padding:0 16px}
+  #fpanel #fdone{display:block;flex:1;min-height:46px;border:0;border-radius:12px;background:#111;color:#fff;font-size:16px;font-weight:800}
+}
 </style>
 </head>
 <body>
@@ -452,7 +488,7 @@ tr.nodet{cursor:default}
     <div class="fgroup"><h3>廣告類型 <a id="ad-clear">全部</a></h3><div class="chips" id="chips-ad"></div></div>
     <div class="fgroup"><h3>站台</h3><select id="f-ch"><option value="">全部</option></select></div>
     <div class="fgroup"><h3>建案地區</h3><select id="f-region"><option value="">全部</option></select></div>
-</div><div class="ff"><button id="freset">全部重置</button><span class="note" style="margin:0">期間在上方選；此處的選擇即時生效</span></div></div>
+</div><div class="ff"><button id="freset">全部重置</button><button id="fdone">完成</button><span class="note" style="margin:0">期間在上方選；此處的選擇即時生效</span></div></div>
 <div id="scrim"></div>
 <div id="drawer">
   <div class="dh"><div><h3 id="d-title"></h3><div class="ds" id="d-sub"></div></div><button id="d-close">關閉 ✕</button></div>
@@ -858,7 +894,7 @@ function renderAgent(){
 
 function updFcnt(){const n=(selSales.size?1:0)+(selAd.size?1:0)+(val("f-ch")?1:0)+(val("f-region")?1:0);$("fcnt").textContent=n||"";}
 $("fbtn").onclick=()=>document.body.classList.add("fopen");
-$("fclose").onclick=()=>document.body.classList.remove("fopen");
+$("fclose").onclick=$("fdone").onclick=()=>document.body.classList.remove("fopen");
 $("scrim").addEventListener("click",()=>document.body.classList.remove("fopen"));
 document.addEventListener("keydown",e=>{if(e.key==="Escape")document.body.classList.remove("fopen");});
 $("freset").onclick=()=>{selSales.clear();selAd.clear();$("f-ch").value="";$("f-region").value="";$("chips-ad").querySelectorAll(".chip").forEach(b=>b.classList.remove("on"));syncTree();render();};
