@@ -282,7 +282,7 @@ aside .nav .sh{display:none}
   .goal{padding:14px}
   .goal .big{font-size:40px}
   .tiles{grid-template-columns:repeat(2,1fr);gap:10px}
-  .tile{padding:12px;min-height:128px}.tile .v{font-size:26px}
+  .tile{padding:12px}.tile .v{font-size:26px}
   .tiles5{grid-template-columns:repeat(2,1fr);gap:10px}
   .grid2{grid-template-columns:1fr}
   .grp-grid{grid-template-columns:1fr}
@@ -363,6 +363,25 @@ tr.nodet{cursor:default}
 .lgd i::after{content:"明細 ›";color:#fff;font-size:12px;top:2px;right:auto;left:8px;line-height:16px}
 @media (max-width:820px){tr.clk td:last-child::after,tr.clk.pick td:last-child::after{content:none}tr.clk td:first-child::after{content:"明細 ›";display:inline-block;margin-left:8px;padding:2px 8px;border-radius:999px;background:var(--orange);color:#fff;font-size:12px;font-weight:700;white-space:nowrap}}
 @media (max-width:820px){button.tile:not(.dis)::after,.gbox::after{font-size:13px;padding:6px 10px;right:10px;bottom:10px}button.tile:not(.dis) .n{padding-right:0;padding-bottom:34px;min-height:0}}
+/* ===== UI/UX 檢查後修正 ===== */
+.cbtn .cshort{display:none}
+.tile{min-height:176px}
+.gbox{min-height:172px}.ad4 .gbox{min-height:146px}
+@media (max-width:820px){
+  .cbtn .cfull{display:none}
+  .cbtn .cshort{display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2;min-width:0}
+  .cbtn .cshort small{font-size:12px;font-weight:700;opacity:.7}
+  .cbtn .cshort b{font-size:14px;font-weight:800;white-space:nowrap}
+  .cbtn #cx{position:absolute;top:2px;right:2px;margin:0;width:26px;height:26px;display:flex;align-items:center;justify-content:center;font-size:14px;border-radius:50%}
+  .fbar .topctl .cbtn{position:relative;padding:6px 2px}
+  .fbar .topctl{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.1fr) minmax(0,1fr)}
+  .fbar .topctl label{font-size:12px}
+  .jump{gap:6px;padding:8px 0}
+  .jump button{flex:1 1 auto;min-height:44px;padding:0 8px;font-size:14px}
+  .tile{min-height:176px}
+  .rgtool input,.rgtool select,#cu-more,#rg-year,#rg-pick,.tabs button{min-height:44px;font-size:16px}
+  .rgtool{gap:8px;flex-wrap:wrap}
+}
 /* ===== 手機：小程式風格 — 底部固定「篩選列」＋分頁列，篩選面板改成底部抽屜 ===== */
 #fdone{display:none}
 @media (max-width:820px){
@@ -371,7 +390,7 @@ tr.nodet{cursor:default}
   main{padding-bottom:calc(52px + 96px + env(safe-area-inset-bottom,0px) + 16px)}
   .fbar .topr{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom,0px));width:auto;z-index:46;background:#fff;border-top:1px solid #111;padding:6px max(12px,env(safe-area-inset-right,0px)) 8px max(12px,env(safe-area-inset-left,0px));box-shadow:0 -8px 18px rgba(0,0,0,.08)}
   .fbar .topctl{display:grid;grid-template-columns:1fr 1fr 1.05fr 1.05fr;grid-template-rows:14px 46px;gap:2px 8px;align-items:stretch;width:100%}
-  .fbar .topctl label{display:block;font-size:11px;line-height:14px;letter-spacing:.08em;color:#6b6b6b;font-weight:700;margin:0}
+  .fbar .topctl label{display:block;font-size:12px;line-height:14px;letter-spacing:.08em;color:#6b6b6b;font-weight:700;margin:0}
   .fbar .topctl label:nth-of-type(1){grid-column:1;grid-row:1}
   .fbar .topctl #f-month{grid-column:1;grid-row:2}
   .fbar .topctl label:nth-of-type(2){grid-column:2;grid-row:1}
@@ -649,7 +668,7 @@ function renderSales(A,B,C,tv){
   const list=Object.values(m).filter(v=>(v.a||v.b||v.c||v.t)&&["業務一課","業務二課","設計課"].includes(SALES[v.sid].cls)).sort((x,y)=>y.a-x.a);
   let h=`<thead><tr><th class="l">業務</th><th class="l">組別</th><th>目標</th><th>已簽約</th><th>達成率</th><th>將實現</th><th>潛力</th><th>預估達成</th></tr></thead><tbody>`;
   list.forEach((v,i)=>{const s=SALES[v.sid],p=tv?pct(v.a,v.t):null,pe=tv?pct(v.a+v.b+v.c,v.t):null;
-    h+=`<tr class="${v.a?"clk":"nodet"}" data-sid="${v.sid}"><td class="l"><span class="rk">${i+1}</span>${esc(s.name)}</td><td class="l">${esc(s.grp.replace(s.cls+" - ","").replace(s.cls,"課直屬"))}<span style="color:var(--soft);font-size:11px"> ${esc(s.cls)}</span></td><td>${tv&&v.t?WB(v.t):"—"}</td>${TD(v.a)}<td class="rate ${rcls(p)}">${rtxt(p)}${mb(p)}</td>${TD(v.b)}${TD(v.c)}<td class="${rcls(pe)}">${rtxt(pe)}</td></tr>`;});
+    h+=`<tr class="${v.a?"clk":"nodet"}" data-sid="${v.sid}"><td class="l"><span class="rk">${i+1}</span>${esc(s.name)}</td><td class="l">${esc(s.grp.replace(s.cls+" - ","").replace(s.cls,"課直屬"))}<span style="color:var(--soft);font-size:12px"> ${esc(s.cls)}</span></td><td>${tv&&v.t?WB(v.t):"—"}</td>${TD(v.a)}<td class="rate ${rcls(p)}">${rtxt(p)}${mb(p)}</td>${TD(v.b)}${TD(v.c)}<td class="${rcls(pe)}">${rtxt(pe)}</td></tr>`;});
   $("tbl-sales").innerHTML=h+"</tbody>";
   $("tbl-sales").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>{const sid=+tr.dataset.sid;openDrawer(SALES[sid].name+" 業績明細（已簽約）",CUR.A.filter(r=>r.sid===sid),curLabel());});
 }
@@ -937,7 +956,7 @@ function calRender(){
 }
 function setCustom(from,to){CUSTOM={from:d2n(from),to:d2n(to),fs:from,ts:to};$("f-month").value="";$("f-quarter").value="";updRangeBtn();render();}
 function clearCustom(){CUSTOM=null;updRangeBtn();render();}
-function updRangeBtn(){const b=$("cbtn");b.classList.toggle("on",!!CUSTOM);b.innerHTML=CUSTOM?`自訂區間：${CUSTOM.fs.replace(/-/g,"/")} – ${CUSTOM.ts.replace(/-/g,"/")} <span id="cx" title="清除自訂區間">✕</span>`:"自訂區間 ▾";
+function updRangeBtn(){const b=$("cbtn");b.classList.toggle("on",!!CUSTOM);b.innerHTML=CUSTOM?`<span class="cfull">自訂區間：${CUSTOM.fs.replace(/-/g,"/")} – ${CUSTOM.ts.replace(/-/g,"/")}</span><span class="cshort"><small>自訂區間</small><b>${CUSTOM.fs.slice(5).replace("-","/")}–${CUSTOM.ts.slice(5).replace("-","/")}</b></span><span id="cx" title="清除自訂區間">✕</span>`:`<span class="cfull">自訂區間 ▾</span><span class="cshort"><small>期間</small><b>自訂 ▾</b></span>`;
   if(CUSTOM)$("cx").onclick=e=>{e.stopPropagation();clearCustom();};}
 function buildRangeUI(){
   $("c-presets").innerHTML=rangePresets().map(([n,a,b])=>`<button data-k="${n}" data-a="${a}" data-b="${b}">${n}</button>`).join("")+'<button data-k="custom" class="on">自定義範圍</button>';
