@@ -449,9 +449,9 @@ tr.nodet{cursor:default}
   </div>
 
   <div id="view-big" style="display:none">
-    <div class="callout">以「客戶名稱」統計已簽約消費額，受上方期間與篩選影響。「代理」標籤是用代理商名單比對客戶名稱。點客戶看明細；下方「各區概況」可看各縣市／行政區前 20 大。</div>
-    <div class="card" id="cu-card"><h2 id="cu-title">客戶排行<span class="hint"></span></h2>
-      <div class="rgtool"><input id="cu-search" placeholder="搜尋客戶名稱…"></div>
+    <div class="callout">以「產品名稱」（DOS 的產品／建案名稱，需完全一致才合併）統計已簽約消費額，受上方期間與篩選影響。點產品看明細；下方「各區概況」仍是各縣市／行政區前 20 大客戶。</div>
+    <div class="card" id="cu-card"><h2 id="cu-title">產品排行<span class="hint"></span></h2>
+      <div class="rgtool"><input id="cu-search" placeholder="搜尋產品名稱…"></div>
       <div class="tbl-wrap" style="max-height:none"><table id="cu-top"></table></div>
       <div style="padding:10px 0 2px;text-align:center"><button class="cbtn" id="cu-more">顯示更多</button></div></div>
     <div class="card"><h2>各區概況<span class="hint">點列切換下方的前 20 大客戶</span></h2>
@@ -716,7 +716,7 @@ $("d-csv").onclick=()=>{if(DR.mode==="bld"){const lines=[["建案ID","建案名�
 // ================= 分頁切換 =================
 let VIEW="perf";
 const VIEWS={perf:"業績總覽",proj:"建案分析",region:"區域歷年"};
-const PTITLE={perf:["業績總覽","目標達成、課／組、業務排行、廣告類型、客戶排行"],agent:["代理商業績","依代理商名單比對客戶名稱"],big:["大客戶統計","依客戶名稱統計已簽約消費額，另附各縣市／行政區前 20 大"],proj:["建案分析","建案明細表漏斗、行動名單與 DOS 對照"],region:["區域歷年","各區今年與去年同期比較"]};
+const PTITLE={perf:["業績總覽","目標達成、課／組、業務排行、廣告類型、客戶排行"],agent:["代理商業績","依代理商名單比對客戶名稱"],big:["大客戶統計","依產品名稱統計已簽約消費額，另附各縣市／行政區前 20 大客戶"],proj:["建案分析","建案明細表漏斗、行動名單與 DOS 對照"],region:["區域歷年","各區今年與去年同期比較"]};
 const FNOTE={perf:"",big:"期間、業務、廣告類型、站台、地區篩選全部有效。",agent:"代理商以名單比對客戶名稱，篩選全部有效。",proj:"此頁只套用：期間、業務、建案地區（與現行建案分析相同）。",region:"此頁套用全部篩選；期間選「全部」時比較 1 月到資料當月。"};
 function setView(v){VIEW=v;["perf","agent","big","proj","region"].forEach(x=>$("view-"+x).style.display=x===v?"":"none");
   document.querySelectorAll("#vtabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("fnote").textContent=FNOTE[v];$("ptitle").textContent=PTITLE[v][0];$("psub").textContent=PTITLE[v][1];document.title="業績儀表板｜"+PTITLE[v][0];window.scrollTo(0,0);}
@@ -960,22 +960,23 @@ buildRangeUI();
 let BGL="city",BGSEL="__all__";
 function bgName(r){return BGL==="city"?(r.region||"（未分區）"):(r.section?r.region+"｜"+r.section:(r.region||"（未分區）")+"｜（未分行政區）");}
 let CUN=30;
+const PNAME=r=>(r.prod&&r.prod.trim())||"（未填產品名稱）";
 function renderCust2(){
   const A=CUR.A,ctx=ctxText().replace(/<[^>]+>/g,""),per={};
-  A.forEach(r=>{const o=per[r.cust]=per[r.cust]||{c:r.cust,t:0,on:0,rm:0,dm:0,ins:new Set(),prod:new Set(),s:{},rg:{}};o.t+=r.sale;if(r.ad==="on-site")o.on+=r.sale;else if(r.ad==="remarketing")o.rm+=r.sale;else o.dm+=r.sale;o.ins.add(r.ins);o.prod.add(r.prod);o.s[r.sales]=(o.s[r.sales]||0)+r.sale;const g=r.region||"（未分區）";o.rg[g]=(o.rg[g]||0)+r.sale;});
+  A.forEach(r=>{const k=PNAME(r),o=per[k]=per[k]||{c:k,t:0,on:0,rm:0,dm:0,ins:new Set(),cu:{},s:{},rg:{}};o.t+=r.sale;if(r.ad==="on-site")o.on+=r.sale;else if(r.ad==="remarketing")o.rm+=r.sale;else o.dm+=r.sale;o.ins.add(r.ins);o.cu[r.cust]=(o.cu[r.cust]||0)+r.sale;o.s[r.sales]=(o.s[r.sales]||0)+r.sale;const g=r.region||"（未分區）";o.rg[g]=(o.rg[g]||0)+r.sale;});
   const q=$("cu-search").value.trim().toLowerCase();
   const all=Object.values(per).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);const tot=all.reduce((s,o)=>s+o.t,0)||1;
   let cum=0;all.forEach((o,i)=>{cum+=o.t;o.rk=i+1;o.cum=cum/tot;});
   const list=q?all.filter(o=>o.c.toLowerCase().includes(q)):all;
   const shown=q?list.slice(0,100):list.slice(0,CUN);
-  $("cu-title").innerHTML=`客戶排行<span class="hint">${fmt(all.length)} 家・合計 ${W(tot)}・${ctx}</span>`;
-  let h=`<thead><tr><th class="l">客戶名稱</th><th>已簽約</th><th>占全部</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th>建案</th><th class="l">主要縣市</th><th class="l">主力業務</th></tr></thead><tbody>`;
-  shown.forEach(o=>{const lead=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0],rg=Object.entries(o.rg).sort((a,b)=>b[1]-a[1])[0];
-    h+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${o.rk}</span>${esc(o.c)}${agOf(o.c)?' <span class="ag">代理</span>':""}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(o.cum*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td>${o.prod.size}</td><td class="l">${rg?esc(rg[0]):"—"}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
-  if(!shown.length)h+=`<tr><td colspan="11" class="l">找不到符合的客戶</td></tr>`;
+  $("cu-title").innerHTML=`產品排行<span class="hint">${fmt(all.length)} 個產品名稱・合計 ${W(tot)}・${ctx}</span>`;
+  let h=`<thead><tr><th class="l">產品名稱</th><th>已簽約</th><th>占全部</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th class="l">客戶（金額最大）</th><th class="l">主要縣市</th><th class="l">主力業務</th></tr></thead><tbody>`;
+  shown.forEach(o=>{const lead=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0],rg=Object.entries(o.rg).sort((a,b)=>b[1]-a[1])[0],cu=Object.entries(o.cu).sort((a,b)=>b[1]-a[1]),nc=cu.length;
+    h+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${o.rk}</span>${esc(o.c)}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(o.cum*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td class="l">${esc(cu[0][0])}${agOf(cu[0][0])?' <span class="ag">代理</span>':""}${nc>1?' <span class="mu">等 '+nc+' 家</span>':""}</td><td class="l">${rg?esc(rg[0]):"—"}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
+  if(!shown.length)h+=`<tr><td colspan="11" class="l">找不到符合的產品名稱</td></tr>`;
   $("cu-top").innerHTML=h+"</tbody>";
-  $("cu-top").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.c+" 已簽約明細",A.filter(r=>r.cust===tr.dataset.c),ctx));
-  const more=$("cu-more");more.hidden=!!q||list.length<=CUN;more.textContent=`顯示更多（還有 ${Math.max(0,list.length-CUN)} 家）`;
+  $("cu-top").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.c+" 已簽約明細",A.filter(r=>PNAME(r)===tr.dataset.c),ctx));
+  const more=$("cu-more");more.hidden=!!q||list.length<=CUN;more.textContent=`顯示更多（還有 ${Math.max(0,list.length-CUN)} 個）`;
 }
 $("cu-search").oninput=()=>{CUN=30;renderCust2();};
 $("cu-more").onclick=()=>{CUN+=50;renderCust2();};
