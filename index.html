@@ -971,10 +971,10 @@ function renderCust2(){
   const list=q?all.filter(o=>o.c.toLowerCase().includes(q)):all;
   const shown=q?list.slice(0,100):list.slice(0,CUN);
   $("cu-title").innerHTML=`產品排行<span class="hint">${fmt(all.length)} 個產品名稱・合計 ${W(tot)}・${ctx}</span>`;
-  let h=`<thead><tr><th class="l">產品名稱</th><th>已簽約</th><th>占全部</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th class="l">客戶（金額最大）</th><th class="l">主要縣市</th><th class="l">主力業務</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th class="l">產品名稱</th><th>已簽約</th><th>占全部</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th class="l">主要縣市</th><th class="l">主力業務</th></tr></thead><tbody>`;
   shown.forEach(o=>{const lead=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0],rg=Object.entries(o.rg).sort((a,b)=>b[1]-a[1])[0],cu=Object.entries(o.cu).sort((a,b)=>b[1]-a[1]),nc=cu.length;
-    h+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${o.rk}</span>${esc(o.c)}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(o.cum*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td class="l">${esc(cu[0][0])}${agOf(cu[0][0])?' <span class="ag">代理</span>':""}${nc>1?' <span class="mu">等 '+nc+' 家</span>':""}</td><td class="l">${rg?esc(rg[0]):"—"}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
-  if(!shown.length)h+=`<tr><td colspan="11" class="l">找不到符合的產品名稱</td></tr>`;
+    h+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${o.rk}</span>${esc(o.c)}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(o.cum*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td class="l">${rg?esc(rg[0]):"—"}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
+  if(!shown.length)h+=`<tr><td colspan="10" class="l">找不到符合的產品名稱</td></tr>`;
   $("cu-top").innerHTML=h+"</tbody>";
   $("cu-top").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.c+" 已簽約明細",A.filter(r=>PNAME(r)===tr.dataset.c),ctx));
   const more=$("cu-more");more.hidden=!!q||list.length<=CUN;more.textContent=`顯示更多（還有 ${Math.max(0,list.length-CUN)} 個）`;
@@ -992,8 +992,8 @@ function renderBig(){
   const regions=Object.values(m).map(o=>mk(o.n,o.rows)).filter(x=>x.t>0&&(!q||x.n.includes(q))).sort((a,b)=>b.t-a.t);
   const all=mk("全區合計",A);
   if(BGSEL!=="__all__"&&!m[BGSEL])BGSEL="__all__";
-  let h=`<thead><tr><th class="l">區域</th><th>已簽約合計</th><th>產品數</th><th>前 20 大合計</th><th>前 20 占比</th><th class="l">第 1 名產品</th><th>代理商占比</th></tr></thead><tbody>`;
-  const row=(x,key)=>`<tr class="clk pick${BGSEL===key?" selr":""}" data-k="${esc(key)}"><td class="l">${esc(x.n.replace("｜"," "))}</td>${TD(x.t)}<td>${fmt(x.nc)}</td>${TD(x.t20)}<td>${x.t?(x.t20/x.t*100).toFixed(0):0}%</td><td class="l">${x.cs[0]?esc(x.cs[0][0])+' <span class="mu">'+(x.t?(x.cs[0][1]/x.t*100).toFixed(0):0)+"%</span>":"—"}</td><td>${x.t?(x.ag/x.t*100).toFixed(0):0}%</td></tr>`;
+  let h=`<thead><tr><th class="l">區域</th><th>已簽約合計</th><th>產品數</th><th>前 20 大合計</th><th>前 20 占比</th><th class="l">第 1 名產品</th></tr></thead><tbody>`;
+  const row=(x,key)=>`<tr class="clk pick${BGSEL===key?" selr":""}" data-k="${esc(key)}"><td class="l">${esc(x.n.replace("｜"," "))}</td>${TD(x.t)}<td>${fmt(x.nc)}</td>${TD(x.t20)}<td>${x.t?(x.t20/x.t*100).toFixed(0):0}%</td><td class="l">${x.cs[0]?esc(x.cs[0][0])+' <span class="mu">'+(x.t?(x.cs[0][1]/x.t*100).toFixed(0):0)+"%</span>":"—"}</td></tr>`;
   h+=row(all,"__all__");regions.forEach(x=>{h+=row(x,x.n);});
   $("bg-regions").innerHTML=h+"</tbody>";
   $("bg-regions").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>{BGSEL=tr.dataset.k;renderBig();$("bg-card").scrollIntoView({behavior:"smooth",block:"start"});});
@@ -1001,10 +1001,10 @@ function renderBig(){
   const per={};sel.rows.forEach(r=>{const k=PNAME(r),o=per[k]=per[k]||{c:k,t:0,on:0,rm:0,dm:0,ins:new Set(),cu:{},s:{}};o.t+=r.sale;if(r.ad==="on-site")o.on+=r.sale;else if(r.ad==="remarketing")o.rm+=r.sale;else o.dm+=r.sale;o.ins.add(r.ins);o.cu[r.cust]=(o.cu[r.cust]||0)+r.sale;o.s[r.sales]=(o.s[r.sales]||0)+r.sale;});
   const top=Object.values(per).sort((a,b)=>b.t-a.t),t20=top.slice(0,20),tot=sel.t||1;let cum=0;
   $("bg-title").innerHTML=`${esc(sel.n.replace("｜"," "))}・前 20 大產品<span class="hint">合計 ${W(sel.t20)}（占 ${sel.t?(sel.t20/sel.t*100).toFixed(0):0}%）・${ctx}</span>`;
-  let th=`<thead><tr><th class="l">產品名稱</th><th>消費額</th><th>占該區</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th class="l">客戶（金額最大）</th><th class="l">主力業務</th></tr></thead><tbody>`;
+  let th=`<thead><tr><th class="l">產品名稱</th><th>消費額</th><th>占該區</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th class="l">主力業務</th></tr></thead><tbody>`;
   t20.forEach((o,i)=>{cum+=o.t;const lead=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0],cu=Object.entries(o.cu).sort((a,b)=>b[1]-a[1]);
-    th+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${i+1}</span>${esc(o.c)}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(cum/tot*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td class="l">${esc(cu[0][0])}${agOf(cu[0][0])?' <span class="ag">代理</span>':""}${cu.length>1?' <span class="mu">等 '+cu.length+' 家</span>':""}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
-  const rest=top.slice(20);if(rest.length)th+=`<tr class="restr"><td class="l">其餘 ${rest.length} 個</td>${TD(rest.reduce((s,o)=>s+o.t,0))}<td>${((1-sel.t20/tot)*100).toFixed(1)}%</td><td colspan="7"></td></tr>`;
+    th+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${i+1}</span>${esc(o.c)}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(cum/tot*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
+  const rest=top.slice(20);if(rest.length)th+=`<tr class="restr"><td class="l">其餘 ${rest.length} 個</td>${TD(rest.reduce((s,o)=>s+o.t,0))}<td>${((1-sel.t20/tot)*100).toFixed(1)}%</td><td colspan="6"></td></tr>`;
   $("bg-top").innerHTML=th+"</tbody>";
   $("bg-top").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.c+"・"+sel.n.replace("｜"," ")+" 已簽約明細",sel.rows.filter(r=>PNAME(r)===tr.dataset.c),ctx));
 }
