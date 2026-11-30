@@ -449,15 +449,15 @@ tr.nodet{cursor:default}
   </div>
 
   <div id="view-big" style="display:none">
-    <div class="callout">以「產品名稱」（DOS 的產品／建案名稱，需完全一致才合併）統計已簽約消費額，受上方期間與篩選影響。點產品看明細；下方「各區概況」仍是各縣市／行政區前 20 大客戶。</div>
+    <div class="callout">以「產品名稱」（DOS 的產品／建案名稱，需完全一致才合併）統計已簽約消費額，受上方期間與篩選影響。點產品看明細；下方「各區概況」是各縣市／行政區前 20 大產品。預設只看房產建案，可切到「全部產品」。</div>
     <div class="card" id="cu-card"><h2 id="cu-title">產品排行<span class="hint"></span></h2>
-      <div class="rgtool"><input id="cu-search" placeholder="搜尋產品名稱…"></div>
+      <div class="rgtool"><div class="tabs" id="bg-scope"><button class="on" data-h="1">房產建案</button><button data-h="0">全部產品</button></div><input id="cu-search" placeholder="搜尋產品名稱…"></div>
       <div class="tbl-wrap" style="max-height:none"><table id="cu-top"></table></div>
       <div style="padding:10px 0 2px;text-align:center"><button class="cbtn" id="cu-more">顯示更多</button></div></div>
-    <div class="card"><h2>各區概況<span class="hint">點列切換下方的前 20 大客戶</span></h2>
+    <div class="card"><h2>各區概況<span class="hint">點列切換下方的前 20 大產品</span></h2>
       <div class="rgtool"><div class="tabs" id="bg-level"><button class="on" data-lv="city">縣市</button><button data-lv="dist">行政區</button></div><input id="bg-search" placeholder="搜尋區域…"></div>
       <div class="tbl-wrap"><table id="bg-regions"></table></div></div>
-    <div class="card" id="bg-card"><h2 id="bg-title">前 20 大客戶</h2><div class="tbl-wrap" style="max-height:none"><table id="bg-top"></table></div></div>
+    <div class="card" id="bg-card"><h2 id="bg-title">前 20 大產品</h2><div class="tbl-wrap" style="max-height:none"><table id="bg-top"></table></div></div>
   </div>
 
   <div id="view-proj" style="display:none">
@@ -716,7 +716,7 @@ $("d-csv").onclick=()=>{if(DR.mode==="bld"){const lines=[["建案ID","建案名�
 // ================= 分頁切換 =================
 let VIEW="perf";
 const VIEWS={perf:"業績總覽",proj:"建案分析",region:"區域歷年"};
-const PTITLE={perf:["業績總覽","目標達成、課／組、業務排行、廣告類型、客戶排行"],agent:["代理商業績","依代理商名單比對客戶名稱"],big:["大客戶統計","依產品名稱統計已簽約消費額，另附各縣市／行政區前 20 大客戶"],proj:["建案分析","建案明細表漏斗、行動名單與 DOS 對照"],region:["區域歷年","各區今年與去年同期比較"]};
+const PTITLE={perf:["業績總覽","目標達成、課／組、業務排行、廣告類型、客戶排行"],agent:["代理商業績","依代理商名單比對客戶名稱"],big:["大客戶統計","依產品名稱統計已簽約消費額，另附各縣市／行政區前 20 大產品"],proj:["建案分析","建案明細表漏斗、行動名單與 DOS 對照"],region:["區域歷年","各區今年與去年同期比較"]};
 const FNOTE={perf:"",big:"期間、業務、廣告類型、站台、地區篩選全部有效。",agent:"代理商以名單比對客戶名稱，篩選全部有效。",proj:"此頁只套用：期間、業務、建案地區（與現行建案分析相同）。",region:"此頁套用全部篩選；期間選「全部」時比較 1 月到資料當月。"};
 function setView(v){VIEW=v;["perf","agent","big","proj","region"].forEach(x=>$("view-"+x).style.display=x===v?"":"none");
   document.querySelectorAll("#vtabs button").forEach(b=>b.classList.toggle("on",b.dataset.v===v));$("fnote").textContent=FNOTE[v];$("ptitle").textContent=PTITLE[v][0];$("psub").textContent=PTITLE[v][1];document.title="業績儀表板｜"+PTITLE[v][0];window.scrollTo(0,0);}
@@ -959,10 +959,11 @@ buildRangeUI();
 // ================= 大客戶統計（各區前 20 大客戶消費額） =================
 let BGL="city",BGSEL="__all__";
 function bgName(r){return BGL==="city"?(r.region||"（未分區）"):(r.section?r.region+"｜"+r.section:(r.region||"（未分區）")+"｜（未分行政區）");}
-let CUN=30;
+let CUN=30,BGH=true;
+const bgRows=()=>BGH?CUR.A.filter(r=>r.house):CUR.A;
 const PNAME=r=>(r.prod&&r.prod.trim())||"（未填產品名稱）";
 function renderCust2(){
-  const A=CUR.A,ctx=ctxText().replace(/<[^>]+>/g,""),per={};
+  const A=bgRows(),ctx=ctxText().replace(/<[^>]+>/g,"")+(BGH?"・只含房產建案":"・含全部產品"),per={};
   A.forEach(r=>{const k=PNAME(r),o=per[k]=per[k]||{c:k,t:0,on:0,rm:0,dm:0,ins:new Set(),cu:{},s:{},rg:{}};o.t+=r.sale;if(r.ad==="on-site")o.on+=r.sale;else if(r.ad==="remarketing")o.rm+=r.sale;else o.dm+=r.sale;o.ins.add(r.ins);o.cu[r.cust]=(o.cu[r.cust]||0)+r.sale;o.s[r.sales]=(o.s[r.sales]||0)+r.sale;const g=r.region||"（未分區）";o.rg[g]=(o.rg[g]||0)+r.sale;});
   const q=$("cu-search").value.trim().toLowerCase();
   const all=Object.values(per).filter(o=>o.t>0).sort((a,b)=>b.t-a.t);const tot=all.reduce((s,o)=>s+o.t,0)||1;
@@ -979,33 +980,33 @@ function renderCust2(){
   const more=$("cu-more");more.hidden=!!q||list.length<=CUN;more.textContent=`顯示更多（還有 ${Math.max(0,list.length-CUN)} 個）`;
 }
 $("cu-search").oninput=()=>{CUN=30;renderCust2();};
+$("bg-scope").querySelectorAll("button").forEach(b=>b.onclick=()=>{BGH=b.dataset.h==="1";CUN=30;$("bg-scope").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderBig();});
 $("cu-more").onclick=()=>{CUN+=50;renderCust2();};
 function renderBig(){
   renderCust2();
-  const A=CUR.A,ctx=ctxText().replace(/<[^>]+>/g,""),m={};
-  A.forEach(r=>{const n=bgName(r),o=m[n]=m[n]||{n,rows:[],t:0,c:{}};o.rows.push(r);o.t+=r.sale;o.c[r.cust]=(o.c[r.cust]||0)+r.sale;});
-  const mk=(n,rows)=>{const c={};let t=0;rows.forEach(r=>{c[r.cust]=(c[r.cust]||0)+r.sale;t+=r.sale;});const cs=Object.entries(c).sort((a,b)=>b[1]-a[1]);
-    return {n,rows,t,cs,nc:cs.length,t20:cs.slice(0,20).reduce((s,x)=>s+x[1],0),ag:cs.filter(([k])=>agOf(k)).reduce((s,x)=>s+x[1],0)};};
+  const A=bgRows(),ctx=ctxText().replace(/<[^>]+>/g,"")+(BGH?"・只含房產建案":"・含全部產品"),m={};
+  A.forEach(r=>{const n=bgName(r),o=m[n]=m[n]||{n,rows:[]};o.rows.push(r);});
+  const mk=(n,rows)=>{const c={};let t=0,ag=0;rows.forEach(r=>{const k=PNAME(r);c[k]=(c[k]||0)+r.sale;t+=r.sale;if(agOf(r.cust))ag+=r.sale;});const cs=Object.entries(c).sort((a,b)=>b[1]-a[1]);
+    return {n,rows,t,cs,nc:cs.length,t20:cs.slice(0,20).reduce((s,x)=>s+x[1],0),ag};};
   const q=$("bg-search").value.trim();
   const regions=Object.values(m).map(o=>mk(o.n,o.rows)).filter(x=>x.t>0&&(!q||x.n.includes(q))).sort((a,b)=>b.t-a.t);
   const all=mk("全區合計",A);
   if(BGSEL!=="__all__"&&!m[BGSEL])BGSEL="__all__";
-  let h=`<thead><tr><th class="l">區域</th><th>已簽約合計</th><th>客戶數</th><th>前 20 大合計</th><th>前 20 占比</th><th class="l">第 1 名客戶</th><th>代理商占比</th></tr></thead><tbody>`;
+  let h=`<thead><tr><th class="l">區域</th><th>已簽約合計</th><th>產品數</th><th>前 20 大合計</th><th>前 20 占比</th><th class="l">第 1 名產品</th><th>代理商占比</th></tr></thead><tbody>`;
   const row=(x,key)=>`<tr class="clk pick${BGSEL===key?" selr":""}" data-k="${esc(key)}"><td class="l">${esc(x.n.replace("｜"," "))}</td>${TD(x.t)}<td>${fmt(x.nc)}</td>${TD(x.t20)}<td>${x.t?(x.t20/x.t*100).toFixed(0):0}%</td><td class="l">${x.cs[0]?esc(x.cs[0][0])+' <span class="mu">'+(x.t?(x.cs[0][1]/x.t*100).toFixed(0):0)+"%</span>":"—"}</td><td>${x.t?(x.ag/x.t*100).toFixed(0):0}%</td></tr>`;
   h+=row(all,"__all__");regions.forEach(x=>{h+=row(x,x.n);});
   $("bg-regions").innerHTML=h+"</tbody>";
   $("bg-regions").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>{BGSEL=tr.dataset.k;renderBig();$("bg-card").scrollIntoView({behavior:"smooth",block:"start"});});
-  // 前 20
   const sel=BGSEL==="__all__"?all:(regions.find(x=>x.n===BGSEL)||mk(BGSEL,(m[BGSEL]||{rows:[]}).rows));
-  const per={};sel.rows.forEach(r=>{const o=per[r.cust]=per[r.cust]||{c:r.cust,t:0,on:0,rm:0,dm:0,ins:new Set(),prod:new Set(),s:{}};o.t+=r.sale;if(r.ad==="on-site")o.on+=r.sale;else if(r.ad==="remarketing")o.rm+=r.sale;else o.dm+=r.sale;o.ins.add(r.ins);o.prod.add(r.prod);o.s[r.sales]=(o.s[r.sales]||0)+r.sale;});
+  const per={};sel.rows.forEach(r=>{const k=PNAME(r),o=per[k]=per[k]||{c:k,t:0,on:0,rm:0,dm:0,ins:new Set(),cu:{},s:{}};o.t+=r.sale;if(r.ad==="on-site")o.on+=r.sale;else if(r.ad==="remarketing")o.rm+=r.sale;else o.dm+=r.sale;o.ins.add(r.ins);o.cu[r.cust]=(o.cu[r.cust]||0)+r.sale;o.s[r.sales]=(o.s[r.sales]||0)+r.sale;});
   const top=Object.values(per).sort((a,b)=>b.t-a.t),t20=top.slice(0,20),tot=sel.t||1;let cum=0;
-  $("bg-title").innerHTML=`${esc(sel.n.replace("｜"," "))}・前 20 大客戶<span class="hint">合計 ${W(sel.t20)}（占 ${sel.t?(sel.t20/sel.t*100).toFixed(0):0}%）・${ctx}</span>`;
-  let th=`<thead><tr><th class="l">客戶</th><th>消費額</th><th>占該區</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th>建案</th><th class="l">主力業務</th></tr></thead><tbody>`;
-  t20.forEach((o,i)=>{cum+=o.t;const lead=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0];
-    th+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${i+1}</span>${esc(o.c)}${agOf(o.c)?' <span class="ag">代理</span>':""}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(cum/tot*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td>${o.prod.size}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
-  const rest=top.slice(20);if(rest.length)th+=`<tr class="restr"><td class="l">其餘 ${rest.length} 家</td>${TD(rest.reduce((s,o)=>s+o.t,0))}<td>${((1-sel.t20/tot)*100).toFixed(1)}%</td><td colspan="7"></td></tr>`;
+  $("bg-title").innerHTML=`${esc(sel.n.replace("｜"," "))}・前 20 大產品<span class="hint">合計 ${W(sel.t20)}（占 ${sel.t?(sel.t20/sel.t*100).toFixed(0):0}%）・${ctx}</span>`;
+  let th=`<thead><tr><th class="l">產品名稱</th><th>消費額</th><th>占該區</th><th>累計</th><th>站內廣告</th><th>再行銷</th><th>數媒</th><th>委刊單</th><th class="l">客戶（金額最大）</th><th class="l">主力業務</th></tr></thead><tbody>`;
+  t20.forEach((o,i)=>{cum+=o.t;const lead=Object.entries(o.s).sort((a,b)=>b[1]-a[1])[0],cu=Object.entries(o.cu).sort((a,b)=>b[1]-a[1]);
+    th+=`<tr class="clk" data-c="${esc(o.c)}"><td class="l"><span class="rk">${i+1}</span>${esc(o.c)}</td>${TD(o.t,1)}<td>${(o.t/tot*100).toFixed(1)}%</td><td>${(cum/tot*100).toFixed(0)}%</td>${TD(o.on)}${TD(o.rm)}${TD(o.dm)}<td>${o.ins.size}</td><td class="l">${esc(cu[0][0])}${agOf(cu[0][0])?' <span class="ag">代理</span>':""}${cu.length>1?' <span class="mu">等 '+cu.length+' 家</span>':""}</td><td class="l">${lead?esc(lead[0]):"—"}</td></tr>`;});
+  const rest=top.slice(20);if(rest.length)th+=`<tr class="restr"><td class="l">其餘 ${rest.length} 個</td>${TD(rest.reduce((s,o)=>s+o.t,0))}<td>${((1-sel.t20/tot)*100).toFixed(1)}%</td><td colspan="7"></td></tr>`;
   $("bg-top").innerHTML=th+"</tbody>";
-  $("bg-top").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.c+"・"+sel.n.replace("｜"," ")+" 已簽約明細",sel.rows.filter(r=>r.cust===tr.dataset.c),ctx));
+  $("bg-top").querySelectorAll("tr.clk").forEach(tr=>tr.onclick=()=>openDrawer(tr.dataset.c+"・"+sel.n.replace("｜"," ")+" 已簽約明細",sel.rows.filter(r=>PNAME(r)===tr.dataset.c),ctx));
 }
 $("bg-level").querySelectorAll("button").forEach(b=>b.onclick=()=>{BGL=b.dataset.lv;BGSEL="__all__";$("bg-level").querySelectorAll("button").forEach(x=>x.classList.toggle("on",x===b));renderBig();});
 $("bg-search").oninput=renderBig;
